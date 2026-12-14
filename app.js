@@ -73,11 +73,14 @@ const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1630019852942-f8920298
 // ==========================================
 // 3. ESTADO Y LÓGICA
 // ==========================================
+const PRODUCTS_KEY = 'aritos_admin_products';
+const BASELINE_KEY = 'aritos_initial_baseline';
+
 let isAdminAuthenticated = false;
 let logoTapCount = 0;
 let logoTapTimer = null;
 
-let products = loadStoredArray('aritos_admin_products', INITIAL_PRODUCTS);
+let products = loadProductsWithAutoSync();
 let cart = loadStoredArray('aritos_cart', []);
 let selectedCategory = 'Todos';
 let uploadedImageBase64 = '';
@@ -93,12 +96,33 @@ function loadStoredArray(key, fallback) {
   }
 }
 
+function loadProductsWithAutoSync() {
+  const serializedInitial = JSON.stringify(INITIAL_PRODUCTS);
+  try {
+    const previousBaseline = localStorage.getItem(BASELINE_KEY);
+    // Si el archivo app.js cambió desde la última vez, prioriza INITIAL_PRODUCTS del archivo
+    if (previousBaseline !== serializedInitial) {
+      localStorage.setItem(BASELINE_KEY, serializedInitial);
+      localStorage.setItem(PRODUCTS_KEY, serializedInitial);
+      return [...INITIAL_PRODUCTS];
+    }
+    const saved = localStorage.getItem(PRODUCTS_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (e) {
+    // Si localStorage falla, usa INITIAL_PRODUCTS
+  }
+  return [...INITIAL_PRODUCTS];
+}
+
 function saveCart() {
   localStorage.setItem('aritos_cart', JSON.stringify(cart));
 }
 
 function saveAdminProducts() {
-  localStorage.setItem('aritos_admin_products', JSON.stringify(products));
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
 }
 
 function formatMoney(amount) {
@@ -572,7 +596,8 @@ function copyUpdatedAppJs() {
 }
 
 function syncWithFileData() {
-  localStorage.removeItem('aritos_admin_products');
+  localStorage.removeItem(PRODUCTS_KEY);
+  localStorage.setItem(BASELINE_KEY, JSON.stringify(INITIAL_PRODUCTS));
   products = [...INITIAL_PRODUCTS];
   renderCategories();
   renderCatalog();
