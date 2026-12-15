@@ -19,7 +19,7 @@ const INITIAL_PRODUCTS = [
     price: 260,
     stock: 5,
     desc: 'Diseño artesanal con detalle Honduras, flores blancas y pétalos azul rey.',
-    image: 'img/honduras-azul.jpeg'
+    image: './foto6.jpeg'
   },
   {
     id: 'ar-honduras-turquesa',
@@ -28,7 +28,7 @@ const INITIAL_PRODUCTS = [
     price: 260,
     stock: 5,
     desc: 'Diseño artesanal con detalle Honduras, flores blancas y cristales azul turquesa.',
-    image: 'img/honduras-turquesa.jpeg'
+    image: './foto5.jpeg'
   },
   {
     id: 'ar-guacamaya-cristal',
@@ -37,7 +37,7 @@ const INITIAL_PRODUCTS = [
     price: 280,
     stock: 5,
     desc: 'Ilustración de guacamaya con flores tropicales y cascada de cristales.',
-    image: 'img/guacamaya-cristal.jpeg'
+    image: './foto4.jpeg'
   },
   {
     id: 'ar-guacamayas-doble',
@@ -46,7 +46,7 @@ const INITIAL_PRODUCTS = [
     price: 250,
     stock: 5,
     desc: 'Par con doble guacamaya y cuentas multicolor en tonos vibrantes.',
-    image: 'img/guacamayas-doble.jpeg'
+    image: './foto3.jpeg'
   },
   {
     id: 'ar-vuelo-cielo',
@@ -55,7 +55,7 @@ const INITIAL_PRODUCTS = [
     price: 240,
     stock: 5,
     desc: 'Detalle en hoja dorada con guacamaya en vuelo y cuentas celestes.',
-    image: 'img/arito.jpeg'
+    image: './foto1.jpeg'
   },
   {
     id: 'ar-set-rojo',
@@ -64,7 +64,7 @@ const INITIAL_PRODUCTS = [
     price: 320,
     stock: 5,
     desc: 'Conjunto festivo en tono rojo rubí con acabado dorado.',
-    image: 'img/set-rojo-cristal.jpeg'
+    image: './foto7.jpeg'
   },
   {
     id: 'ar-coleccion-artesanal',
@@ -73,11 +73,11 @@ const INITIAL_PRODUCTS = [
     price: 230,
     stock: 5,
     desc: 'Diseños artesanales con flores nacaradas, cuentas y detalles dorados.',
-    image: 'img/display-artesanal.jpeg'
+    image: './foto2.jpeg'
   }
 ];
 
-const FALLBACK_IMAGE = 'img/arito.jpeg';
+const FALLBACK_IMAGE = './foto1.jpeg';
 
 // ==========================================
 // 3. ESTADO Y LÓGICA
