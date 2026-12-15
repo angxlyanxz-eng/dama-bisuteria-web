@@ -13,62 +13,71 @@ const STORE_CONFIG = {
 // ==========================================
 const INITIAL_PRODUCTS = [
   {
-    id: 'ar-1',
-    name: 'Argollas Luna Dorada',
-    category: 'Dorados',
-    price: 240,
-    stock: 6,
-    desc: 'Baño de oro 18k, cierre seguro y ultraligeras para uso diario.',
-    image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'ar-2',
-    name: 'Perlas Clásicas Aurora',
-    category: 'Perlas',
-    price: 280,
-    stock: 4,
-    desc: 'Perla cultivada natural con broche hipoalergénico elegante.',
-    image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'ar-3',
-    name: 'Cascada Cristal Noche',
-    category: 'Fiesta',
-    price: 350,
-    stock: 3,
-    desc: 'Destellos sutiles ideales para cenas, eventos y graduaciones.',
-    image: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'ar-4',
-    name: 'Aritos Minimal Gota',
-    category: 'Casual',
-    price: 190,
-    stock: 8,
-    desc: 'Acero inoxidable dorado que no se oscurece con el agua.',
-    image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'ar-5',
-    name: 'Flores Tejidas a Mano',
+    id: 'ar-honduras-azul',
+    name: 'Aritos Guacamaya Pétalos Azul',
     category: 'Artesanal',
-    price: 220,
+    price: 260,
     stock: 5,
-    desc: 'Diseño artesanal bohemio en tonos cálidos hechos a mano.',
-    image: 'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?auto=format&fit=crop&w=600&q=80'
+    desc: 'Diseño artesanal con detalle Honduras, flores blancas y pétalos azul rey.',
+    image: 'img/honduras-azul.jpeg'
   },
   {
-    id: 'ar-6',
-    name: 'Set Trío Estrellas',
-    category: 'Dorados',
-    price: 310,
-    stock: 2,
-    desc: 'Incluye 3 pares combinables para múltiples perforaciones.',
-    image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80'
+    id: 'ar-honduras-turquesa',
+    name: 'Aritos Guacamaya Turquesa',
+    category: 'Artesanal',
+    price: 260,
+    stock: 5,
+    desc: 'Diseño artesanal con detalle Honduras, flores blancas y cristales azul turquesa.',
+    image: 'img/honduras-turquesa.jpeg'
+  },
+  {
+    id: 'ar-guacamaya-cristal',
+    name: 'Aritos Guacamaya Cristal',
+    category: 'Fiesta',
+    price: 280,
+    stock: 5,
+    desc: 'Ilustración de guacamaya con flores tropicales y cascada de cristales.',
+    image: 'img/guacamaya-cristal.jpeg'
+  },
+  {
+    id: 'ar-guacamayas-doble',
+    name: 'Aritos Doble Guacamaya',
+    category: 'Artesanal',
+    price: 250,
+    stock: 5,
+    desc: 'Par con doble guacamaya y cuentas multicolor en tonos vibrantes.',
+    image: 'img/guacamayas-doble.jpeg'
+  },
+  {
+    id: 'ar-vuelo-cielo',
+    name: 'Aritos Guacamaya Vuelo',
+    category: 'Artesanal',
+    price: 240,
+    stock: 5,
+    desc: 'Detalle en hoja dorada con guacamaya en vuelo y cuentas celestes.',
+    image: 'img/arito.jpeg'
+  },
+  {
+    id: 'ar-set-rojo',
+    name: 'Set Carmesí Cristal y Oro',
+    category: 'Fiesta',
+    price: 320,
+    stock: 5,
+    desc: 'Conjunto festivo en tono rojo rubí con acabado dorado.',
+    image: 'img/set-rojo-cristal.jpeg'
+  },
+  {
+    id: 'ar-coleccion-artesanal',
+    name: 'Colección Flores y Filigrana',
+    category: 'Artesanal',
+    price: 230,
+    stock: 5,
+    desc: 'Diseños artesanales con flores nacaradas, cuentas y detalles dorados.',
+    image: 'img/display-artesanal.jpeg'
   }
 ];
 
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=600&q=80';
+const FALLBACK_IMAGE = 'img/arito.jpeg';
 
 // ==========================================
 // 3. ESTADO Y LÓGICA
@@ -100,7 +109,6 @@ function loadProductsWithAutoSync() {
   const serializedInitial = JSON.stringify(INITIAL_PRODUCTS);
   try {
     const previousBaseline = localStorage.getItem(BASELINE_KEY);
-    // Si el archivo app.js cambió desde la última vez, prioriza INITIAL_PRODUCTS del archivo
     if (previousBaseline !== serializedInitial) {
       localStorage.setItem(BASELINE_KEY, serializedInitial);
       localStorage.setItem(PRODUCTS_KEY, serializedInitial);
