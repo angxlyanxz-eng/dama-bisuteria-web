@@ -457,7 +457,10 @@ function sendOrderToWhatsApp() {
   message += `*Detalle del carrito:*\n${lines.join('\n')}\n\n`;
   message += `*TOTAL A PAGAR: ${formatMoney(total)}*\n`;
   if (deliveryNote) message += `*Nota / Entrega:* ${deliveryNote}\n`;
-  message += `\n¿Me confirmas disponibilidad y forma de pago?`;
+  message += `\n*Métodos de pago disponibles:*\n`;
+  message += `1. *Transferencia (BAC):* Cuenta *756130601* (enviar comprobante por aquí).\n`;
+  message += `2. *Pago al entregar:* en efectivo al momento de recibir el pedido.\n`;
+  message += `\n¿Me confirmas disponibilidad y con cuál método prefieres pagar?`;
 
   window.open(buildWhatsAppUrl(phone, message), '_blank');
 }
