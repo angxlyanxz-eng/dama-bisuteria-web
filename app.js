@@ -580,16 +580,56 @@ async function deleteProduct(id) {
   }
 }
 
-function handleImageUpload(event) {
+// --- COMPRESIÓN AUTOMÁTICA DE IMAGEN ---
+function compressImageFile(file, maxDimension = 900, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Imagen no válida'));
+      img.onload = () => {
+        let { width, height } = img;
+
+        if (width > maxDimension || height > maxDimension) {
+          if (width >= height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedDataUrl);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleImageUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    uploadedImageBase64 = e.target.result;
+
+  try {
+    showToast('Optimizando foto...');
+    uploadedImageBase64 = await compressImageFile(file, 900, 0.75);
     document.getElementById('imagePreviewEl').src = uploadedImageBase64;
     document.getElementById('imagePreviewBox').classList.remove('hidden');
-  };
-  reader.readAsDataURL(file);
+    showToast('Foto lista para guardar');
+  } catch (e) {
+    uploadedImageBase64 = '';
+    showToast('No se pudo procesar la foto, intenta con otra');
+  }
 }
 
 async function handleAddProduct(event) {
