@@ -20,7 +20,7 @@ const productsRef = db.collection('productos');
 const STORE_CONFIG = {
   storeName: 'Damas’Bisuteria',
   sellerName: 'Damas’Bisuteria',
-  whatsappNumber: '50494936482',
+  whatsappNumber: '50497008078',
   adminPin: '1800'
 };
 
