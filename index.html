@@ -2,1481 +2,216 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Damas’Bisuteria — Tienda Oficial</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --cream: #FDFBF7;
-      --sand: #F6EFE6;
-      --gold: #C59B27;
-      --gold-dark: #9A7411;
-      --pine: #14532D;
-      --pine-dark: #0F3F22;
-      --crimson: #B91C1C;
-      --crimson-soft: #FEF2F2;
-      --charcoal: #1F2421;
-      --stone: #5C635E;
-      --border: #E6DCCB;
-      --white: #FFFFFF;
-      --emerald: #059669;
-      --emerald-dark: #047857;
-      --rose: #DC2626;
-      --amber: #D97706;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--cream);
-      background-image: radial-gradient(rgba(197, 155, 39, 0.14) 1px, transparent 1px),
-                        radial-gradient(rgba(185, 28, 28, 0.08) 1px, transparent 1px);
-      background-size: 36px 36px;
-      background-position: 0 0, 18px 18px;
-      color: var(--charcoal);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: clip;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    h1, h2, h3, .font-editorial, .footer-brand, .cart-total-row strong {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .full-width {
-      width: 100%;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding-left: 16px;
-      padding-right: 16px;
-    }
-
-    /* Animación navideña sutil de copos de nieve */
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 30;
-      overflow: hidden;
-    }
-
-    .snowflake {
-      position: fixed;
-      top: -24px;
-      color: rgba(255, 255, 255, 0.92);
-      text-shadow: 0 1px 4px rgba(20, 83, 45, 0.25);
-      user-select: none;
-      pointer-events: none;
-      animation-name: snowFall;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-
-    @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -24px, 0) rotate(0deg);
-        opacity: 0;
-      }
-      12% {
-        opacity: 0.9;
-      }
-      88% {
-        opacity: 0.85;
-      }
-      100% {
-        transform: translate3d(28px, 105dvh, 0) rotate(220deg);
-        opacity: 0;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .snow-layer {
-        display: none;
-      }
-    }
-
-    /* Botones Navideños */
-    .btn {
-      min-height: 42px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: background-color 0.2s ease, transform 0.12s ease, border-color 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      background: #F1EFEA;
-      color: #9A928A;
-      cursor: not-allowed;
-    }
-
-    .btn-sm {
-      min-height: 36px;
-      padding: 7px 14px;
-      font-size: 12px;
-    }
-
-    .btn-dark {
-      background: var(--pine);
-      color: var(--cream);
-      border-color: var(--pine);
-    }
-
-    .btn-dark:hover {
-      background: var(--pine-dark);
-    }
-
-    .btn-light {
-      background: var(--white);
-      color: var(--crimson);
-      border-color: #FECACA;
-    }
-
-    .btn-light:hover {
-      background: var(--crimson-soft);
-    }
-
-    .btn-sand {
-      background: var(--sand);
-      color: var(--charcoal);
-      border-color: var(--border);
-    }
-
-    .btn-sand:hover {
-      background: #ECE0D0;
-    }
-
-    .btn-wa {
-      background: var(--emerald);
-      color: var(--white);
-      border-radius: 14px;
-      min-height: 46px;
-    }
-
-    .btn-wa:hover {
-      background: var(--emerald-dark);
-    }
-
-    .btn-wa-outline {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--white);
-      border-color: rgba(253, 230, 138, 0.45);
-    }
-
-    .btn-wa-outline:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    .btn-admin {
-      background: #FDE68A;
-      color: #451A03;
-      border-color: #F59E0B;
-    }
-
-    /* Header Verde Pino con toque Dorado */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: linear-gradient(90deg, var(--pine-dark) 0%, var(--pine) 100%);
-      color: var(--white);
-      border-bottom: 2px solid var(--gold);
-      box-shadow: 0 4px 18px rgba(20, 83, 45, 0.18);
-    }
-
-    .header-inner {
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      background: var(--crimson);
-      border: 1.5px solid #FDE68A;
-      color: #FEF3C7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-text h1 {
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--white);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-text p {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: #FDE68A;
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .header-actions .btn-dark {
-      background: var(--crimson);
-      border-color: #FDE68A;
-      color: var(--white);
-    }
-
-    .header-actions .btn-dark:hover {
-      background: #991B1B;
-    }
-
-    .cart-badge {
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: #FDE68A;
-      color: var(--pine-dark);
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Hero Navideño */
-    .hero-section {
-      background: linear-gradient(135deg, #FEF2F2 0%, #FDFBF7 52%, #ECFDF5 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 28px 0;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      align-items: center;
-    }
-
-    .hero-copy {
-      text-align: center;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--crimson);
-      color: #FEF3C7;
-      border: 1px solid var(--gold);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .hero-copy h2 {
-      font-size: 36px;
-      font-weight: 700;
-      line-height: 1.08;
-      color: var(--pine-dark);
-    }
-
-    .hero-copy p {
-      margin-top: 12px;
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--stone);
-    }
-
-    .hero-buttons {
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--crimson);
-    }
-
-    .seller-card {
-      background: var(--white);
-      border: 1.5px solid #E8D5B5;
-      border-top: 4px solid var(--crimson);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 8px 24px rgba(185, 28, 28, 0.06);
-    }
-
-    .seller-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .seller-avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      background: var(--crimson-soft);
-      border: 1.5px solid var(--gold);
-      color: var(--crimson);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    .seller-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--crimson);
-    }
-
-    .seller-top h3 {
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--pine-dark);
-    }
-
-    .seller-phone {
-      font-size: 12px;
-      color: var(--stone);
-      margin-top: 2px;
-    }
-
-    .seller-desc {
-      margin-top: 12px;
-      margin-bottom: 14px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--stone);
-    }
-
-    /* Catálogo */
-    .main-content {
-      flex: 1;
-      padding-top: 28px;
-      padding-bottom: 40px;
-    }
-
-    .catalog-toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .category-list {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-
-    .category-list::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-btn {
-      min-height: 38px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--white);
-      color: var(--stone);
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .cat-btn.active {
-      background: var(--crimson);
-      color: var(--white);
-      border-color: var(--crimson);
-    }
-
-    .input-control {
-      width: 100%;
-      min-height: 42px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      border: 1px solid #D6CEBE;
-      background: var(--white);
-      color: var(--charcoal);
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    .search-input {
-      border-radius: 999px;
-    }
-
-    .input-control:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
-    .products-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    .product-card {
-      background: var(--white);
-      border: 1px solid #E8DEC8;
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.04);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .product-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--gold);
-      box-shadow: 0 10px 26px rgba(185, 28, 28, 0.08);
-    }
-
-    .product-img-wrap {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      background: var(--sand);
-      overflow: hidden;
-    }
-
-    .product-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .product-img-wrap img.out-img {
-      opacity: 0.55;
-      filter: grayscale(1);
-    }
-
-    .badge-cat, .badge-stock {
-      position: absolute;
-      top: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .badge-cat {
-      left: 12px;
-      background: rgba(255, 255, 255, 0.94);
-      color: var(--pine-dark);
-      border: 1px solid rgba(197, 155, 39, 0.4);
-    }
-
-    .badge-stock {
-      right: 12px;
-      color: var(--white);
-    }
-
-    .stock-ok { background: var(--pine); }
-    .stock-low { background: var(--crimson); }
-    .stock-out { background: #6B7280; }
-
-    .product-body {
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .product-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .product-header h3 {
-      font-size: 23px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--pine-dark);
-    }
-
-    .product-price {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--crimson);
-      white-space: nowrap;
-    }
-
-    .product-desc {
-      margin-top: 6px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: var(--stone);
-    }
-
-    .qty-stepper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--sand);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-    }
-
-    .qty-stepper button {
-      width: 36px;
-      height: 34px;
-      border-radius: 8px;
-      border: none;
-      background: var(--white);
-      color: var(--pine-dark);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .qty-stepper span {
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .empty-catalog {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-    }
-
-    .empty-catalog h3 {
-      font-size: 26px;
-      margin-bottom: 6px;
-    }
-
-    .empty-catalog p {
-      font-size: 13px;
-      color: var(--stone);
-      margin-bottom: 16px;
-    }
-
-    /* Footer Navideño */
-    .site-footer {
-      background: var(--pine-dark);
-      color: #E5E7EB;
-      border-top: 2px solid var(--gold);
-      padding: 24px 0;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      text-align: center;
-    }
-
-    .footer-brand {
-      font-size: 19px;
-      color: #FDE68A;
-      margin-right: 4px;
-    }
-
-    .footer-link {
-      background: none;
-      border: none;
-      color: #FDE68A;
-      font-weight: 600;
-      cursor: pointer;
-      min-height: 36px;
-    }
-
-    /* Modales y Carrito */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-    }
-
-    .modal-backdrop.center {
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .backdrop-click {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 63, 34, 0.52);
-    }
-
-    .cart-drawer {
-      position: relative;
-      margin-left: auto;
-      width: 100%;
-      max-width: 430px;
-      height: 100dvh;
-      background: var(--cream);
-      display: flex;
-      flex-direction: column;
-      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
-      z-index: 2;
-    }
-
-    .drawer-header {
-      padding: 16px 20px;
-      background: var(--white);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-header h3 {
-      font-size: 25px;
-      font-weight: 700;
-      color: var(--pine-dark);
-    }
-
-    .drawer-header p {
-      font-size: 12px;
-      color: var(--stone);
-    }
-
-    .close-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--sand);
-      color: var(--charcoal);
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 20px;
-    }
-
-    .drawer-footer {
-      padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-      background: var(--white);
-      border-top: 1px solid var(--border);
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 5px;
-    }
-
-    .cart-total-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0 14px;
-      border-top: 1px solid var(--border);
-      font-size: 14px;
-    }
-
-    .cart-total-row strong {
-      font-size: 26px;
-      color: var(--crimson);
-    }
-
-    .cart-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-
-    .cart-item img {
-      width: 58px;
-      height: 58px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: var(--sand);
-      flex-shrink: 0;
-    }
-
-    .cart-item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .cart-item-info h4 {
-      font-size: 13.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cart-item-info p {
-      font-size: 11.5px;
-      color: var(--stone);
-    }
-
-    .cart-item-right {
-      text-align: right;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .remove-btn {
-      background: none;
-      border: none;
-      color: var(--rose);
-      font-size: 11px;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .empty-cart {
-      text-align: center;
-      padding: 50px 16px;
-      color: var(--stone);
-    }
-
-    .empty-cart h4 {
-      font-size: 24px;
-      color: var(--pine-dark);
-      margin-bottom: 6px;
-    }
-
-    .empty-cart p {
-      font-size: 12.5px;
-    }
-
-    /* PIN Modal */
-    .pin-card {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 340px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .pin-icon {
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
-
-    .pin-card h3 {
-      font-size: 26px;
-    }
-
-    .pin-card p {
-      font-size: 12px;
-      color: var(--stone);
-      margin: 6px 0 16px;
-    }
-
-    .pin-input {
-      text-align: center;
-      letter-spacing: 0.35em;
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .error-text {
-      color: var(--rose) !important;
-      font-weight: 600;
-      margin: 0 0 10px !important;
-    }
-
-    .pin-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    /* Admin Modal */
-    .admin-modal {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 760px;
-      max-height: 90dvh;
-      background: var(--cream);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .admin-tabs {
-      display: flex;
-      gap: 18px;
-      padding: 0 20px;
-      background: var(--sand);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-
-    .tab-btn {
-      min-height: 44px;
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--stone);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      color: var(--crimson);
-      border-bottom-color: var(--crimson);
-    }
-
-    .admin-top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 12px;
-      color: var(--stone);
-    }
-
-    .admin-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-
-    .admin-row-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .admin-row-left img {
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--sand);
-    }
-
-    .admin-row-left strong {
-      display: block;
-      font-size: 13.5px;
-    }
-
-    .admin-row-left span {
-      font-size: 11.5px;
-      color: var(--stone);
-    }
-
-    .admin-row-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    .stock-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--sand);
-      color: var(--charcoal);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .stock-btn.plus {
-      background: var(--pine);
-      color: var(--cream);
-      border-color: var(--pine);
-    }
-
-    .delete-btn {
-      background: none;
-      border: none;
-      color: var(--rose);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 6px;
-    }
-
-    .admin-form, .publish-box {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .photo-box {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .photo-box > label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .photo-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .upload-label {
-      border-style: dashed;
-    }
-
-    .preview-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--emerald-dark);
-      font-weight: 600;
-    }
-
-    .preview-box img {
-      width: 52px;
-      height: 52px;
-      border-radius: 8px;
-      object-fit: cover;
-    }
-
-    .info-box {
-      background: #FEF3C7;
-      border: 1px solid #FDE68A;
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    .info-box p + p {
-      margin-top: 6px;
-    }
-
-    .sync-row {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--stone);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: calc(20px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      z-index: 60;
-      background: var(--pine-dark);
-      color: #FEF3C7;
-      border: 1px solid var(--gold);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      max-width: 90vw;
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (min-width: 600px) {
-      .header-inner {
-        height: 74px;
-      }
-      .brand-text h1 {
-        font-size: 28px;
-      }
-      .products-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 22px;
-      }
-      .form-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .photo-controls {
-        flex-direction: row;
-      }
-      .footer-inner {
-        flex-direction: row;
-        justify-content: space-between;
-        text-align: left;
-      }
-    }
-
-    @media (min-width: 768px) {
-      .catalog-toolbar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .search-box {
-        width: 280px;
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .hide-mobile {
-        display: inline-flex;
-      }
-      .hero-section {
-        padding: 48px 0;
-      }
-      .hero-grid {
-        grid-template-columns: 1.35fr 0.9fr;
-        gap: 36px;
-      }
-      .hero-copy {
-        text-align: left;
-      }
-      .hero-copy h2 {
-        font-size: 52px;
-      }
-      .hero-buttons {
-        justify-content: flex-start;
-      }
-      .products-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (min-width: 1280px) {
-      .products-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- Capa de nieve navideña sutil -->
-  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
-
-  <!-- Barra Superior -->
+  <!-- ENCABEZADO -->
   <header class="site-header">
     <div class="container header-inner">
-      <div onclick="handleSecretLogoTap()" class="brand-box" title="Tienda">
-        <div class="brand-icon">✦</div>
-        <div class="brand-text">
+      <div class="brand-box" onclick="handleSecretLogoTap()" title="Damas’Bisuteria">
+        <div class="brand-logo">DB</div>
+        <div>
           <h1 id="headerStoreName">Damas’Bisuteria</h1>
-          <p>Joyería & Accesorios</p>
+          <p class="brand-sub">Accesorios artesanales y exclusivos</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="secretAdminBtn" onclick="requestAdminAccess()" class="btn btn-admin hidden" type="button">
-          Stock
+        <button id="secretAdminBtn" type="button" onclick="requestAdminAccess()" class="btn btn-outline hidden">
+          Panel Admin
         </button>
-        <button onclick="openDirectWhatsApp()" class="btn btn-wa-outline hide-mobile" type="button">
+        <button type="button" onclick="openDirectWhatsApp()" class="btn btn-whatsapp">
           WhatsApp
         </button>
-        <button onclick="toggleCartDrawer(true)" class="btn btn-dark" type="button">
-          <span>Carrito</span>
-          <span id="cartBadge" class="cart-badge">0</span>
+        <button type="button" onclick="toggleCartDrawer(true)" class="btn btn-dark cart-trigger">
+          Carrito (<span id="cartBadge">0</span>)
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Banner -->
+  <!-- BANNER PRINCIPAL -->
   <section class="hero-section">
     <div class="container hero-grid">
-      <div class="hero-copy">
-        <span class="hero-tag">✦ Edición Especial de Navidad • Regalos Listos ✦</span>
-        <h2>Brilla en estas fiestas con detalles únicos.</h2>
-        <p>
-          Explora nuestros diseños disponibles. Agrega tus aritos favoritos al carrito y envía tu pedido directo por WhatsApp desde tu teléfono, tablet o computadora.
-        </p>
-        <div class="hero-buttons">
-          <a href="#catalogo" class="btn btn-dark">Ver Catálogo</a>
-          <button onclick="openDirectWhatsApp()" class="btn btn-light" type="button">
-            <span class="status-dot"></span>
-            Escribir a la Vendedora
-          </button>
+      <div class="hero-text">
+        <span class="pill-tag">Hecho a mano • Envíos disponibles</span>
+        <h2>Detalles únicos que realzan tu estilo</h2>
+        <p>Explora nuestra colección de aritos artesanales y de fiesta. Agrega tus favoritos al carrito y envía tu pedido directo por WhatsApp.</p>
+        <div class="hero-cta">
+          <a href="#catalogo" class="btn btn-dark">Ver catálogo</a>
+          <button type="button" onclick="openDirectWhatsApp()" class="btn btn-outline">Consultar diseño</button>
         </div>
       </div>
 
       <div class="seller-card">
-        <div class="seller-top">
-          <div class="seller-avatar">🎄</div>
-          <div>
-            <p class="seller-label">Atención Personalizada</p>
-            <h3 id="sellerCardName">Damas’Bisuteria</h3>
-            <p id="sellerCardPhone" class="seller-phone">WhatsApp: +504 9493-6482</p>
-          </div>
+        <div class="seller-avatar">DB</div>
+        <div>
+          <span class="seller-label">Atención directa</span>
+          <h3 id="sellerCardName">Damas’Bisuteria</h3>
+          <p id="sellerCardPhone">WhatsApp: +504 9493-6482</p>
+          <p class="payment-note">Aceptamos transferencia BAC (790498870) y pago contra entrega.</p>
         </div>
-        <p class="seller-desc">
-          ¿Buscas un estilo especial o quieres confirmar disponibilidad para regalo navideño? Escríbenos directamente o arma tu carrito en el catálogo.
-        </p>
-        <button onclick="openDirectWhatsApp()" class="btn btn-wa full-width" type="button">
-          Consultar por WhatsApp
-        </button>
       </div>
     </div>
   </section>
 
-  <!-- Filtros y Catálogo -->
-  <main id="catalogo" class="container main-content">
+  <!-- CONTROLES Y CATÁLOGO -->
+  <main id="catalogo" class="container catalog-section">
     <div class="catalog-toolbar">
       <div id="categoryFilters" class="category-list"></div>
-
       <div class="search-box">
         <input
           type="text"
           id="searchInput"
+          placeholder="Buscar diseño o color..."
           oninput="renderCatalog()"
-          placeholder="Buscar diseño o estilo..."
-          class="input-control search-input"
         />
       </div>
     </div>
 
     <div id="productsGrid" class="products-grid"></div>
 
-    <div id="emptyCatalogState" class="empty-catalog hidden">
-      <h3>No encontramos aritos con ese filtro</h3>
-      <p>Intenta con otra categoría o limpia el buscador.</p>
-      <button onclick="resetFilters()" class="btn btn-sand" type="button">Ver todos los modelos</button>
+    <div id="emptyCatalogState" class="empty-state hidden">
+      <h3>No encontramos diseños con ese filtro</h3>
+      <p>Prueba buscando otra palabra o vuelve a mostrar toda la colección.</p>
+      <button type="button" onclick="resetFilters()" class="btn btn-dark">Ver todos los aritos</button>
     </div>
   </main>
 
-  <!-- Pie de página -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong id="footerStoreName" class="footer-brand">Damas’Bisuteria</strong>
-        <span>• Catálogo Oficial</span>
-      </div>
-      <button onclick="openDirectWhatsApp()" class="footer-link" type="button">
-        Contacto directo por WhatsApp
-      </button>
-    </div>
-  </footer>
-
-  <!-- DRAWER: CARRITO DE COMPRAS -->
-  <div id="cartOverlay" class="modal-backdrop hidden">
-    <div onclick="toggleCartDrawer(false)" class="backdrop-click"></div>
+  <!-- CARRITO LATERAL -->
+  <div id="cartOverlay" class="drawer-overlay hidden" onclick="if(event.target===this) toggleCartDrawer(false)">
     <aside class="cart-drawer">
       <div class="drawer-header">
-        <div>
-          <h3>Tu Carrito</h3>
-          <p>Revisa tus aritos antes de enviar por WhatsApp</p>
-        </div>
-        <button onclick="toggleCartDrawer(false)" class="close-btn" type="button" aria-label="Cerrar carrito">✕</button>
+        <h3>Tu Carrito de Pedido</h3>
+        <button type="button" onclick="toggleCartDrawer(false)" class="close-btn">&times;</button>
       </div>
 
       <div id="cartItemsContainer" class="drawer-body"></div>
 
       <div id="cartFooter" class="drawer-footer hidden">
-        <div class="form-group">
-          <label for="customerNameInput">Tu Nombre (para el pedido)</label>
-          <input type="text" id="customerNameInput" placeholder="Ej. Camila López" class="input-control" />
-        </div>
-        <div class="form-group">
-          <label for="deliveryNoteInput">Método de entrega / Nota (opcional)</label>
-          <input type="text" id="deliveryNoteInput" placeholder="Ej. Envío a domicilio / Punto de entrega" class="input-control" />
-        </div>
-
-        <div class="cart-total-row">
+        <div class="total-row">
           <span>Total estimado:</span>
           <strong id="cartTotalDisplay">L. 0.00</strong>
         </div>
 
-        <button onclick="sendOrderToWhatsApp()" class="btn btn-wa full-width" type="button">
-          Pedir por WhatsApp
+        <div class="checkout-fields">
+          <input type="text" id="customerNameInput" placeholder="Tu nombre (opcional)" />
+          <input type="text" id="deliveryNoteInput" placeholder="Ciudad / Dirección o nota de entrega" />
+        </div>
+
+        <button type="button" onclick="sendOrderToWhatsApp()" class="btn btn-whatsapp full-width">
+          Enviar pedido por WhatsApp
         </button>
       </div>
     </aside>
   </div>
 
-  <!-- MODAL: PIN DE SEGURIDAD -->
-  <div id="pinModal" class="modal-backdrop center hidden">
-    <div onclick="closePinModal()" class="backdrop-click"></div>
-    <div class="pin-card">
-      <div class="pin-icon">🔒</div>
-      <h3>Acceso Privado</h3>
-      <p>Ingresa tu PIN de administrador para modificar el inventario</p>
-      <form onsubmit="verifyAdminPin(event)">
-        <input
-          type="password"
-          id="adminPinInput"
-          inputmode="numeric"
-          maxlength="8"
-          placeholder="••••"
-          required
-          class="input-control pin-input"
-        />
-        <p id="pinErrorMsg" class="error-text hidden">PIN incorrecto</p>
-        <div class="pin-actions">
-          <button type="button" onclick="closePinModal()" class="btn btn-sand full-width">Cancelar</button>
-          <button type="submit" class="btn btn-dark full-width">Entrar</button>
-        </div>
+  <!-- MODAL PIN DE ADMINISTRADOR -->
+  <div id="pinModal" class="modal-overlay hidden" onclick="if(event.target===this) closePinModal()">
+    <div class="modal-box small-modal">
+      <div class="modal-header">
+        <h3>Acceso Administrador</h3>
+        <button type="button" onclick="closePinModal()" class="close-btn">&times;</button>
+      </div>
+      <form onsubmit="verifyAdminPin(event)" class="pin-form">
+        <p>Ingresa tu PIN de seguridad para gestionar el catálogo en la nube.</p>
+        <input type="password" id="adminPinInput" placeholder="PIN" maxlength="10" required />
+        <p id="pinErrorMsg" class="error-text hidden">PIN incorrecto. Intenta de nuevo.</p>
+        <button type="submit" class="btn btn-dark full-width">Entrar</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: PANEL DE ADMINISTRACIÓN PRIVADO -->
-  <div id="adminModal" class="modal-backdrop center hidden">
-    <div onclick="toggleAdminModal(false)" class="backdrop-click"></div>
-    <div class="admin-modal">
-      <div class="drawer-header">
-        <div>
-          <h3>Panel Privado de Stock</h3>
-          <p>Solo visible para ti con tu PIN</p>
-        </div>
-        <button onclick="toggleAdminModal(false)" class="close-btn" type="button" aria-label="Cerrar panel">✕</button>
+  <!-- PANEL ADMINISTRADOR -->
+  <div id="adminModal" class="modal-overlay hidden" onclick="if(event.target===this) toggleAdminModal(false)">
+    <div class="modal-box admin-modal">
+      <div class="modal-header">
+        <h3>Gestión de Inventario (Nube)</h3>
+        <button type="button" onclick="toggleAdminModal(false)" class="close-btn">&times;</button>
       </div>
 
       <div class="admin-tabs">
-        <button onclick="switchAdminTab('inventory')" id="tabBtnInventory" class="tab-btn active" type="button">
-          1. Stock Actual
-        </button>
-        <button onclick="switchAdminTab('add')" id="tabBtnAdd" class="tab-btn" type="button">
-          2. Agregar Aritos
-        </button>
-        <button onclick="switchAdminTab('publish')" id="tabBtnPublish" class="tab-btn" type="button">
-          3. Publicar a GitHub/Web
-        </button>
+        <button type="button" id="tabBtnInventory" onclick="switchAdminTab('inventory')" class="tab-btn active">Inventario</button>
+        <button type="button" id="tabBtnAdd" onclick="switchAdminTab('add')" class="tab-btn">+ Nuevo Diseño</button>
+        <button type="button" id="tabBtnPublish" onclick="switchAdminTab('publish')" class="tab-btn">Respaldo</button>
       </div>
 
-      <div class="drawer-body">
-        <div id="adminTabInventory">
-          <div class="admin-top-bar">
-            <p>Ajusta las unidades disponibles con <strong>+</strong> y <strong>-</strong>.</p>
-            <button onclick="switchAdminTab('add')" class="btn btn-dark btn-sm" type="button">+ Nuevo Diseño</button>
-          </div>
-          <div id="adminInventoryList" class="admin-list"></div>
+      <!-- TAB INVENTARIO -->
+      <div id="adminTabInventory" class="admin-tab-panel">
+        <div id="adminInventoryList" class="admin-list"></div>
+      </div>
+
+      <!-- TAB AGREGAR PRODUCTO -->
+      <form id="addProductForm" onsubmit="handleAddProduct(event)" class="admin-tab-panel hidden admin-form">
+        <label>Nombre del diseño
+          <input type="text" id="newProdName" placeholder="Ej. Aritos Guacamaya Dorada" required />
+        </label>
+
+        <div class="form-row-2">
+          <label>Categoría
+            <select id="newProdCategory">
+              <option value="Artesanal">Artesanal</option>
+              <option value="Fiesta">Fiesta</option>
+              <option value="Casual">Casual</option>
+              <option value="Sets">Sets</option>
+            </select>
+          </label>
+
+          <label>Precio (Lempiras)
+            <input type="number" id="newProdPrice" min="1" step="0.01" placeholder="250" required />
+          </label>
         </div>
 
-        <form id="addProductForm" onsubmit="handleAddProduct(event)" class="hidden admin-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="newProdName">Nombre de los aritos *</label>
-              <input type="text" id="newProdName" required placeholder="Ej. Argollas Sol Doradas" class="input-control" />
-            </div>
-            <div class="form-group">
-              <label for="newProdCategory">Categoría *</label>
-              <select id="newProdCategory" class="input-control">
-                <option value="Dorados">Dorados</option>
-                <option value="Perlas">Perlas</option>
-                <option value="Casual">Casual</option>
-                <option value="Fiesta">Fiesta</option>
-                <option value="Artesanal">Artesanal</option>
-              </select>
-            </div>
-          </div>
+        <label>Unidades disponibles (Stock)
+          <input type="number" id="newProdStock" min="0" value="5" required />
+        </label>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label for="newProdPrice">Precio (L.) *</label>
-              <input type="number" id="newProdPrice" required min="1" step="0.01" placeholder="Ej. 250" class="input-control" />
-            </div>
-            <div class="form-group">
-              <label for="newProdStock">Stock Inicial (unidades) *</label>
-              <input type="number" id="newProdStock" required min="0" value="5" class="input-control" />
-            </div>
-          </div>
+        <label>Descripción corta
+          <textarea id="newProdDesc" rows="2" placeholder="Detalles de materiales, colores o tamaño..."></textarea>
+        </label>
 
-          <div class="form-group">
-            <label for="newProdDesc">Descripción corta</label>
-            <input type="text" id="newProdDesc" placeholder="Ej. Acero inoxidable, livianos y resistentes al agua" class="input-control" />
-          </div>
+        <label>Subir foto desde tu dispositivo
+          <input type="file" accept="image/*" onchange="handleImageUpload(event)" />
+        </label>
 
-          <div class="photo-box">
-            <label>Foto del producto</label>
-            <div class="photo-controls">
-              <label class="btn btn-sand upload-label">
-                Subir foto
-                <input type="file" id="newProdFile" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
-              </label>
-              <input type="url" id="newProdUrl" placeholder="O pega enlace (https://...)" class="input-control" />
-            </div>
-            <div id="imagePreviewBox" class="preview-box hidden">
-              <img id="imagePreviewEl" src="" alt="Vista previa" />
-              <span>✓ Imagen lista</span>
-            </div>
-          </div>
+        <div id="imagePreviewBox" class="preview-box hidden">
+          <img id="imagePreviewEl" src="" alt="Vista previa" />
+        </div>
 
-          <button type="submit" class="btn btn-dark full-width">Guardar en Inventario</button>
-        </form>
+        <label>O pegar enlace / ruta de imagen (ej. ./foto1.jpeg)
+          <input type="text" id="newProdUrl" placeholder="./foto1.jpeg" />
+        </label>
 
-        <div id="adminTabPublish" class="hidden publish-box">
-          <div class="info-box">
-            <p><strong>¿Cómo actualizar el stock para todos tus clientes?</strong></p>
-            <p>Cuando cambies cantidades o agregues aritos aquí, pulsa el botón de abajo para copiar el nuevo código de tu inventario y pégalo en tu archivo <code>app.js</code> en tu repositorio.</p>
-          </div>
+        <button type="submit" class="btn btn-dark full-width">Guardar en la nube</button>
+      </form>
 
-          <button onclick="copyUpdatedAppJs()" class="btn btn-wa full-width" type="button">
-            Copiar código actualizado para app.js
-          </button>
-
-          <div class="sync-row">
-            <span>¿Volver a los datos guardados en app.js?</span>
-            <button onclick="syncWithFileData()" class="btn btn-light btn-sm" type="button">Sincronizar con app.js</button>
-          </div>
+      <!-- TAB RESPALDO -->
+      <div id="adminTabPublish" class="admin-tab-panel hidden">
+        <p class="help-text">Tus cambios ya se guardan automáticamente en Firebase para todos los visitantes. Si deseas restaurar el catálogo original, usa el botón de abajo.</p>
+        <div class="publish-actions">
+          <button type="button" onclick="syncWithFileData()" class="btn btn-outline full-width">Restaurar catálogo inicial</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast">Acción completada</div>
+  <!-- PIE DE PÁGINA -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 <span id="footerStoreName">Damas’Bisuteria</span>. Todos los derechos reservados.</p>
+      <p class="footer-hint" onclick="requestAdminAccess()">Administrar tienda</p>
+    </div>
+  </footer>
 
-  <script>
-    (function initHolidaySnow() {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const layer = document.getElementById('snowLayer');
-      if (!layer) return;
-      const flakes = ['❄', '❅', '✦'];
-      const count = window.innerWidth < 600 ? 12 : 22;
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('span');
-        el.className = 'snowflake';
-        el.textContent = flakes[i % flakes.length];
-        el.style.left = `${(i * 100) / count + (Math.random() * 4 - 2)}%`;
-        el.style.fontSize = `${12 + Math.random() * 10}px`;
-        el.style.animationDuration = `${8 + Math.random() * 8}s`;
-        el.style.animationDelay = `${-Math.random() * 10}s`;
-        layer.appendChild(el);
-      }
-    })();
-  </script>
+  <!-- NOTIFICACIÓN FLOTANTE -->
+  <div id="toast" class="toast"></div>
+
+  <!-- SCRIPTS FIREBASE Y APP -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

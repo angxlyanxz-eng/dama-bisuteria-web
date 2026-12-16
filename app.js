@@ -1,15 +1,31 @@
 // ==========================================
-// 1. CONFIGURACIÓN PRINCIPAL (EDITA AQUÍ)
+// 0. CONEXIÓN FIREBASE (YA CONFIGURADA)
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCnGEj-tM5Pa9cav-ynX6_Nm6Vy_3Yehfs",
+  authDomain: "dama-bisuteria.firebaseapp.com",
+  projectId: "dama-bisuteria",
+  storageBucket: "dama-bisuteria.firebasestorage.app",
+  messagingSenderId: "1027769223856",
+  appId: "1:1027769223856:web:c68f7e0720bdb934bc8975"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const productsRef = db.collection('productos');
+
+// ==========================================
+// 1. CONFIGURACIÓN PRINCIPAL
 // ==========================================
 const STORE_CONFIG = {
   storeName: 'Damas’Bisuteria',
   sellerName: 'Damas’Bisuteria',
-  whatsappNumber: '50494936482', // Cambia por el número real con código de país (ej. 50498765432)
-  adminPin: '1800'                 // Cambia este PIN por tu clave secreta
+  whatsappNumber: '50494936482',
+  adminPin: '1800'
 };
 
 // ==========================================
-// 2. CATÁLOGO E INVENTARIO
+// 2. CATÁLOGO INICIAL DE RESPALDO
 // ==========================================
 const INITIAL_PRODUCTS = [
   {
@@ -80,16 +96,13 @@ const INITIAL_PRODUCTS = [
 const FALLBACK_IMAGE = './foto1.jpeg';
 
 // ==========================================
-// 3. ESTADO Y LÓGICA
+// 3. ESTADO Y LÓGICA EN TIEMPO REAL
 // ==========================================
-const PRODUCTS_KEY = 'aritos_admin_products';
-const BASELINE_KEY = 'aritos_initial_baseline';
-
 let isAdminAuthenticated = false;
 let logoTapCount = 0;
 let logoTapTimer = null;
 
-let products = loadProductsWithAutoSync();
+let products = [...INITIAL_PRODUCTS];
 let cart = loadStoredArray('aritos_cart', []);
 let selectedCategory = 'Todos';
 let uploadedImageBase64 = '';
@@ -105,32 +118,40 @@ function loadStoredArray(key, fallback) {
   }
 }
 
-function loadProductsWithAutoSync() {
-  const serializedInitial = JSON.stringify(INITIAL_PRODUCTS);
-  try {
-    const previousBaseline = localStorage.getItem(BASELINE_KEY);
-    if (previousBaseline !== serializedInitial) {
-      localStorage.setItem(BASELINE_KEY, serializedInitial);
-      localStorage.setItem(PRODUCTS_KEY, serializedInitial);
-      return [...INITIAL_PRODUCTS];
-    }
-    const saved = localStorage.getItem(PRODUCTS_KEY);
-    const parsed = saved ? JSON.parse(saved) : null;
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-  } catch (e) {
-    // Si localStorage falla, usa INITIAL_PRODUCTS
-  }
-  return [...INITIAL_PRODUCTS];
-}
-
 function saveCart() {
   localStorage.setItem('aritos_cart', JSON.stringify(cart));
 }
 
-function saveAdminProducts() {
-  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+function listenToCloudProducts() {
+  productsRef.onSnapshot(
+    (snapshot) => {
+      if (snapshot.empty) {
+        INITIAL_PRODUCTS.forEach((prod) => {
+          productsRef.doc(prod.id).set(prod);
+        });
+        return;
+      }
+
+      const cloudList = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      products = cloudList;
+
+      renderCategories();
+      renderCatalog();
+      renderCart();
+      if (isAdminAuthenticated) {
+        renderAdminInventory();
+      }
+    },
+    (error) => {
+      console.error('Error conectando con Firebase:', error);
+      showToast('Modo sin conexión: mostrando catálogo base');
+    }
+  );
 }
 
 function formatMoney(amount) {
@@ -211,12 +232,14 @@ function updateBrandUI() {
 }
 
 function renderCategories() {
-  const categories = ['Todos', ...new Set(products.map(p => p.category))];
+  const categories = ['Todos', ...new Set(products.map((p) => p.category))];
   const container = document.getElementById('categoryFilters');
-  container.innerHTML = categories.map(cat => {
-    const activeClass = cat === selectedCategory ? 'cat-btn active' : 'cat-btn';
-    return `<button type="button" onclick="selectCategory('${escapeJs(cat)}')" class="${activeClass}">${escapeHtml(cat)}</button>`;
-  }).join('');
+  container.innerHTML = categories
+    .map((cat) => {
+      const activeClass = cat === selectedCategory ? 'cat-btn active' : 'cat-btn';
+      return `<button type="button" onclick="selectCategory('${escapeJs(cat)}')" class="${activeClass}">${escapeHtml(cat)}</button>`;
+    })
+    .join('');
 }
 
 function selectCategory(cat) {
@@ -238,9 +261,11 @@ function renderCatalog() {
   const grid = document.getElementById('productsGrid');
   const emptyState = document.getElementById('emptyCatalogState');
 
-  const filtered = products.filter(p => {
+  const filtered = products.filter((p) => {
     const matchCat = selectedCategory === 'Todos' || p.category === selectedCategory;
-    const matchText = p.name.toLowerCase().includes(query) || (p.desc && p.desc.toLowerCase().includes(query));
+    const matchText =
+      p.name.toLowerCase().includes(query) ||
+      (p.desc && p.desc.toLowerCase().includes(query));
     return matchCat && matchText;
   });
 
@@ -252,71 +277,73 @@ function renderCatalog() {
 
   emptyState.classList.add('hidden');
 
-  grid.innerHTML = filtered.map(product => {
-    const outOfStock = Number(product.stock) <= 0;
-    const inCartItem = cart.find(item => item.id === product.id);
-    const qtyInCart = inCartItem ? inCartItem.qty : 0;
+  grid.innerHTML = filtered
+    .map((product) => {
+      const outOfStock = Number(product.stock) <= 0;
+      const inCartItem = cart.find((item) => item.id === product.id);
+      const qtyInCart = inCartItem ? inCartItem.qty : 0;
 
-    let stockClass = 'stock-ok';
-    let stockLabel = `Disponibles: ${product.stock}`;
-    if (outOfStock) {
-      stockClass = 'stock-out';
-      stockLabel = 'Agotado';
-    } else if (product.stock <= 2) {
-      stockClass = 'stock-low';
-      stockLabel = `Últimos: ${product.stock}`;
-    }
+      let stockClass = 'stock-ok';
+      let stockLabel = `Disponibles: ${product.stock}`;
+      if (outOfStock) {
+        stockClass = 'stock-out';
+        stockLabel = 'Agotado';
+      } else if (product.stock <= 2) {
+        stockClass = 'stock-low';
+        stockLabel = `Últimos: ${product.stock}`;
+      }
 
-    let actionHtml = '';
-    if (outOfStock) {
-      actionHtml = `<button type="button" disabled class="btn full-width">Sin unidades disponibles</button>`;
-    } else if (qtyInCart > 0) {
-      actionHtml = `
-        <div class="qty-stepper">
-          <button type="button" onclick="updateCartQty('${product.id}', -1)">-</button>
-          <span>${qtyInCart} en tu carrito</span>
-          <button type="button" onclick="updateCartQty('${product.id}', 1)">+</button>
-        </div>
-      `;
-    } else {
-      actionHtml = `<button type="button" onclick="addToCart('${product.id}')" class="btn btn-dark full-width">+ Agregar al carrito</button>`;
-    }
-
-    return `
-      <article class="product-card">
-        <div class="product-img-wrap">
-          <img
-            src="${escapeHtml(product.image || FALLBACK_IMAGE)}"
-            alt="${escapeHtml(product.name)}"
-            loading="lazy"
-            onerror="this.src='${FALLBACK_IMAGE}'"
-            class="${outOfStock ? 'out-img' : ''}"
-          />
-          <span class="badge-cat">${escapeHtml(product.category)}</span>
-          <span class="badge-stock ${stockClass}">${stockLabel}</span>
-        </div>
-
-        <div class="product-body">
-          <div>
-            <div class="product-header">
-              <h3>${escapeHtml(product.name)}</h3>
-              <span class="product-price">${formatMoney(product.price)}</span>
-            </div>
-            <p class="product-desc">${escapeHtml(product.desc || 'Diseño exclusivo listo para entregar.')}</p>
+      let actionHtml = '';
+      if (outOfStock) {
+        actionHtml = `<button type="button" disabled class="btn full-width">Sin unidades disponibles</button>`;
+      } else if (qtyInCart > 0) {
+        actionHtml = `
+          <div class="qty-stepper">
+            <button type="button" onclick="updateCartQty('${product.id}', -1)">-</button>
+            <span>${qtyInCart} en tu carrito</span>
+            <button type="button" onclick="updateCartQty('${product.id}', 1)">+</button>
           </div>
-          <div>${actionHtml}</div>
-        </div>
-      </article>
-    `;
-  }).join('');
+        `;
+      } else {
+        actionHtml = `<button type="button" onclick="addToCart('${product.id}')" class="btn btn-dark full-width">+ Agregar al carrito</button>`;
+      }
+
+      return `
+        <article class="product-card">
+          <div class="product-img-wrap">
+            <img
+              src="${escapeHtml(product.image || FALLBACK_IMAGE)}"
+              alt="${escapeHtml(product.name)}"
+              loading="lazy"
+              onerror="this.src='${FALLBACK_IMAGE}'"
+              class="${outOfStock ? 'out-img' : ''}"
+            />
+            <span class="badge-cat">${escapeHtml(product.category)}</span>
+            <span class="badge-stock ${stockClass}">${stockLabel}</span>
+          </div>
+
+          <div class="product-body">
+            <div>
+              <div class="product-header">
+                <h3>${escapeHtml(product.name)}</h3>
+                <span class="product-price">${formatMoney(product.price)}</span>
+              </div>
+              <p class="product-desc">${escapeHtml(product.desc || 'Diseño exclusivo listo para entregar.')}</p>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
 }
 
 // --- CARRITO ---
 function addToCart(productId) {
-  const product = products.find(p => p.id === productId);
+  const product = products.find((p) => p.id === productId);
   if (!product || product.stock <= 0) return;
 
-  const existing = cart.find(item => item.id === productId);
+  const existing = cart.find((item) => item.id === productId);
   if (existing) {
     if (existing.qty >= product.stock) {
       showToast(`Solo hay ${product.stock} unidades disponibles`);
@@ -334,8 +361,8 @@ function addToCart(productId) {
 }
 
 function updateCartQty(productId, delta) {
-  const product = products.find(p => p.id === productId);
-  const index = cart.findIndex(item => item.id === productId);
+  const product = products.find((p) => p.id === productId);
+  const index = cart.findIndex((item) => item.id === productId);
   if (index === -1) return;
 
   const newQty = cart[index].qty + delta;
@@ -354,8 +381,8 @@ function updateCartQty(productId, delta) {
 }
 
 function renderCart() {
-  cart = cart.filter(item => {
-    const prod = products.find(p => p.id === item.id);
+  cart = cart.filter((item) => {
+    const prod = products.find((p) => p.id === item.id);
     return prod && prod.stock > 0;
   });
 
@@ -379,30 +406,32 @@ function renderCart() {
   footer.classList.remove('hidden');
   let grandTotal = 0;
 
-  container.innerHTML = cart.map(item => {
-    const product = products.find(p => p.id === item.id);
-    const subtotal = product.price * item.qty;
-    grandTotal += subtotal;
+  container.innerHTML = cart
+    .map((item) => {
+      const product = products.find((p) => p.id === item.id);
+      const subtotal = product.price * item.qty;
+      grandTotal += subtotal;
 
-    return `
-      <div class="cart-item">
-        <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.name)}" onerror="this.src='${FALLBACK_IMAGE}'" />
-        <div class="cart-item-info">
-          <h4>${escapeHtml(product.name)}</h4>
-          <p>${formatMoney(product.price)} c/u</p>
-          <div class="qty-stepper" style="margin-top:6px;">
-            <button type="button" onclick="updateCartQty('${product.id}', -1)">-</button>
-            <span>${item.qty}</span>
-            <button type="button" onclick="updateCartQty('${product.id}', 1)">+</button>
+      return `
+        <div class="cart-item">
+          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.name)}" onerror="this.src='${FALLBACK_IMAGE}'" />
+          <div class="cart-item-info">
+            <h4>${escapeHtml(product.name)}</h4>
+            <p>${formatMoney(product.price)} c/u</p>
+            <div class="qty-stepper" style="margin-top:6px;">
+              <button type="button" onclick="updateCartQty('${product.id}', -1)">-</button>
+              <span>${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${product.id}', 1)">+</button>
+            </div>
+          </div>
+          <div class="cart-item-right">
+            <div>${formatMoney(subtotal)}</div>
+            <button type="button" onclick="updateCartQty('${product.id}', -999)" class="remove-btn">Quitar</button>
           </div>
         </div>
-        <div class="cart-item-right">
-          <div>${formatMoney(subtotal)}</div>
-          <button type="button" onclick="updateCartQty('${product.id}', -999)" class="remove-btn">Quitar</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    })
+    .join('');
 
   document.getElementById('cartTotalDisplay').textContent = formatMoney(grandTotal);
 }
@@ -446,7 +475,7 @@ function sendOrderToWhatsApp() {
 
   let total = 0;
   const lines = cart.map((item, idx) => {
-    const prod = products.find(p => p.id === item.id);
+    const prod = products.find((p) => p.id === item.id);
     const sub = prod.price * item.qty;
     total += sub;
     return `${idx + 1}. *${prod.name}* (x${item.qty}) — ${formatMoney(sub)}`;
@@ -458,14 +487,14 @@ function sendOrderToWhatsApp() {
   message += `*TOTAL A PAGAR: ${formatMoney(total)}*\n`;
   if (deliveryNote) message += `*Nota / Entrega:* ${deliveryNote}\n`;
   message += `\n*Métodos de pago disponibles:*\n`;
-  message += `1. *Transferencia (BAC):* Cuenta *756130601* (enviar comprobante por aquí).\n`;
+  message += `1. *Transferencia (BAC):* Cuenta *790498870* (enviar comprobante por aquí).\n`;
   message += `2. *Pago al entregar:* en efectivo al momento de recibir el pedido.\n`;
   message += `\n¿Me confirmas disponibilidad y con cuál método prefieres pagar?`;
 
   window.open(buildWhatsAppUrl(phone, message), '_blank');
 }
 
-// --- PANEL ADMIN ---
+// --- PANEL ADMIN CON FIREBASE ---
 function toggleAdminModal(open) {
   if (open && !isAdminAuthenticated) {
     requestAdminAccess();
@@ -487,7 +516,7 @@ function switchAdminTab(tab) {
     publish: { btn: 'tabBtnPublish', panel: 'adminTabPublish' }
   };
 
-  Object.keys(map).forEach(key => {
+  Object.keys(map).forEach((key) => {
     const btn = document.getElementById(map[key].btn);
     const panel = document.getElementById(map[key].panel);
     if (key === tab) {
@@ -502,7 +531,9 @@ function switchAdminTab(tab) {
 
 function renderAdminInventory() {
   const list = document.getElementById('adminInventoryList');
-  list.innerHTML = products.map(prod => `
+  list.innerHTML = products
+    .map(
+      (prod) => `
     <div class="admin-row">
       <div class="admin-row-left">
         <img src="${escapeHtml(prod.image || FALLBACK_IMAGE)}" alt="${escapeHtml(prod.name)}" onerror="this.src='${FALLBACK_IMAGE}'" />
@@ -519,38 +550,41 @@ function renderAdminInventory() {
         <button type="button" onclick="deleteProduct('${prod.id}')" class="delete-btn">Eliminar</button>
       </div>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
-function adjustProductStock(id, delta) {
+async function adjustProductStock(id, delta) {
   if (!isAdminAuthenticated) return;
-  const prod = products.find(p => p.id === id);
+  const prod = products.find((p) => p.id === id);
   if (!prod) return;
-  prod.stock = Math.max(0, prod.stock + delta);
-  saveAdminProducts();
-  renderAdminInventory();
-  renderCatalog();
-  renderCart();
+  const newStock = Math.max(0, Number(prod.stock) + delta);
+  try {
+    await productsRef.doc(id).update({ stock: newStock });
+    showToast('Inventario actualizado en la nube');
+  } catch (e) {
+    showToast('Error al actualizar en Firebase');
+  }
 }
 
-function deleteProduct(id) {
+async function deleteProduct(id) {
   if (!isAdminAuthenticated) return;
-  products = products.filter(p => p.id !== id);
-  cart = cart.filter(c => c.id !== id);
-  saveAdminProducts();
-  saveCart();
-  renderAdminInventory();
-  renderCategories();
-  renderCatalog();
-  renderCart();
-  showToast('Diseño eliminado');
+  try {
+    await productsRef.doc(id).delete();
+    cart = cart.filter((c) => c.id !== id);
+    saveCart();
+    showToast('Diseño eliminado para todos');
+  } catch (e) {
+    showToast('Error al eliminar en Firebase');
+  }
 }
 
 function handleImageUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = function (e) {
     uploadedImageBase64 = e.target.result;
     document.getElementById('imagePreviewEl').src = uploadedImageBase64;
     document.getElementById('imagePreviewBox').classList.remove('hidden');
@@ -558,7 +592,7 @@ function handleImageUpload(event) {
   reader.readAsDataURL(file);
 }
 
-function handleAddProduct(event) {
+async function handleAddProduct(event) {
   event.preventDefault();
   if (!isAdminAuthenticated) return;
 
@@ -570,50 +604,44 @@ function handleAddProduct(event) {
   const urlInput = document.getElementById('newProdUrl').value.trim();
 
   const finalImage = uploadedImageBase64 || urlInput || FALLBACK_IMAGE;
+  const newId = 'ar-' + Date.now();
 
-  products.unshift({
-    id: 'ar-' + Date.now(),
-    name,
-    category,
-    price,
-    stock,
-    desc,
-    image: finalImage
-  });
+  try {
+    await productsRef.doc(newId).set({
+      id: newId,
+      name,
+      category,
+      price,
+      stock,
+      desc,
+      image: finalImage,
+      createdAt: Date.now()
+    });
 
-  saveAdminProducts();
-  event.target.reset();
-  uploadedImageBase64 = '';
-  document.getElementById('imagePreviewBox').classList.add('hidden');
-
-  renderCategories();
-  renderCatalog();
-  renderAdminInventory();
-  switchAdminTab('inventory');
-  showToast(`¡"${name}" agregado!`);
+    event.target.reset();
+    uploadedImageBase64 = '';
+    document.getElementById('imagePreviewBox').classList.add('hidden');
+    switchAdminTab('inventory');
+    showToast(`¡"${name}" guardado en la nube!`);
+  } catch (e) {
+    showToast('Error al guardar: verifica que la foto no sea muy pesada');
+  }
 }
 
 function copyUpdatedAppJs() {
   const textToCopy = `const INITIAL_PRODUCTS = ${JSON.stringify(products, null, 2)};`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast('¡Copiado! Reemplaza INITIAL_PRODUCTS en tu app.js');
-    }).catch(() => {
-      prompt('Copia este código y reemplaza INITIAL_PRODUCTS en app.js:', textToCopy);
+      showToast('¡Copiado!');
     });
-  } else {
-    prompt('Copia este código y reemplaza INITIAL_PRODUCTS en app.js:', textToCopy);
   }
 }
 
 function syncWithFileData() {
-  localStorage.removeItem(PRODUCTS_KEY);
-  localStorage.setItem(BASELINE_KEY, JSON.stringify(INITIAL_PRODUCTS));
-  products = [...INITIAL_PRODUCTS];
-  renderCategories();
-  renderCatalog();
-  renderAdminInventory();
-  showToast('Sincronizado con INITIAL_PRODUCTS de app.js');
+  INITIAL_PRODUCTS.forEach((prod) => {
+    productsRef.doc(prod.id).set(prod);
+  });
+  showToast('Catálogo inicial restaurado en Firebase');
 }
 
 // --- UTILIDADES ---
@@ -635,3 +663,4 @@ updateBrandUI();
 renderCategories();
 renderCatalog();
 renderCart();
+listenToCloudProducts();
