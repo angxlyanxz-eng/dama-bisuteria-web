@@ -6,16 +6,16 @@
   <title>Damas’Bisuteria — Tienda Oficial</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="christmas-theme">
 
-  <!-- ENCABEZADO -->
-  <header class="site-header">
+  <!-- ENCABEZADO NAVIDEÑO -->
+  <header class="site-header christmas-header">
     <div class="container header-inner">
       <div class="brand-box" onclick="handleSecretLogoTap()" title="Damas’Bisuteria">
-        <div class="brand-logo">DB</div>
+        <div class="brand-logo christmas-logo">🎄</div>
         <div>
           <h1 id="headerStoreName">Damas’Bisuteria</h1>
-          <p class="brand-sub">Accesorios artesanales y exclusivos</p>
+          <p class="brand-sub">JOYERÍA &amp; ACCESORIOS</p>
         </div>
       </div>
 
@@ -26,33 +26,36 @@
         <button type="button" onclick="openDirectWhatsApp()" class="btn btn-whatsapp">
           WhatsApp
         </button>
-        <button type="button" onclick="toggleCartDrawer(true)" class="btn btn-dark cart-trigger">
-          Carrito (<span id="cartBadge">0</span>)
+        <button type="button" onclick="toggleCartDrawer(true)" class="btn btn-red cart-trigger">
+          Carrito <span id="cartBadge" class="cart-count-pill">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- BANNER PRINCIPAL -->
-  <section class="hero-section">
+  <!-- BANNER PRINCIPAL NAVIDEÑO -->
+  <section class="hero-section christmas-hero">
     <div class="container hero-grid">
       <div class="hero-text">
-        <span class="pill-tag">Hecho a mano • Envíos disponibles</span>
-        <h2>Detalles únicos que realzan tu estilo</h2>
-        <p>Explora nuestra colección de aritos artesanales y de fiesta. Agrega tus favoritos al carrito y envía tu pedido directo por WhatsApp.</p>
+        <span class="pill-tag christmas-pill">✦ EDICIÓN ESPECIAL DE NAVIDAD • REGALOS LISTOS ✦</span>
+        <h2 class="christmas-title">Brilla en estas <em>fiestas</em> con detalles únicos.</h2>
+        <p>Explora nuestros diseños disponibles. Agrega tus aritos favoritos al carrito y envía tu pedido directo por WhatsApp desde tu teléfono, tablet o computadora.</p>
         <div class="hero-cta">
-          <a href="#catalogo" class="btn btn-dark">Ver catálogo</a>
-          <button type="button" onclick="openDirectWhatsApp()" class="btn btn-outline">Consultar diseño</button>
+          <a href="#catalogo" class="btn btn-green">Ver Catálogo</a>
+          <button type="button" onclick="openDirectWhatsApp()" class="btn btn-outline-red">• Escribir a la Vendedora</button>
         </div>
       </div>
 
-      <div class="seller-card">
-        <div class="seller-avatar">DB</div>
+      <div class="seller-card christmas-card">
+        <div class="seller-avatar christmas-avatar">🎄</div>
         <div>
-          <span class="seller-label">Atención directa</span>
+          <span class="seller-label christmas-label">ATENCIÓN PERSONALIZADA</span>
           <h3 id="sellerCardName">Damas’Bisuteria</h3>
           <p id="sellerCardPhone">WhatsApp: +504 9493-6482</p>
-          <p class="payment-note">Aceptamos transferencia BAC (790498870) y pago contra entrega.</p>
+          <p class="payment-note">¿Buscas un estilo especial o quieres confirmar disponibilidad para regalo navideño? Escríbenos directamente o arma tu carrito en el catálogo. (BAC 790498870 / Contra entrega)</p>
+          <button type="button" onclick="openDirectWhatsApp()" class="btn btn-green full-width" style="margin-top: 12px;">
+            Consultar por WhatsApp
+          </button>
         </div>
       </div>
     </div>
@@ -66,7 +69,7 @@
         <input
           type="text"
           id="searchInput"
-          placeholder="Buscar diseño o color..."
+          placeholder="Buscar diseño o estilo..."
           oninput="renderCatalog()"
         />
       </div>
@@ -77,7 +80,7 @@
     <div id="emptyCatalogState" class="empty-state hidden">
       <h3>No encontramos diseños con ese filtro</h3>
       <p>Prueba buscando otra palabra o vuelve a mostrar toda la colección.</p>
-      <button type="button" onclick="resetFilters()" class="btn btn-dark">Ver todos los aritos</button>
+      <button type="button" onclick="resetFilters()" class="btn btn-green">Ver todos los aritos</button>
     </div>
   </main>
 
@@ -120,7 +123,7 @@
         <p>Ingresa tu PIN de seguridad para gestionar el catálogo en la nube.</p>
         <input type="password" id="adminPinInput" placeholder="PIN" maxlength="10" required />
         <p id="pinErrorMsg" class="error-text hidden">PIN incorrecto. Intenta de nuevo.</p>
-        <button type="submit" class="btn btn-dark full-width">Entrar</button>
+        <button type="submit" class="btn btn-green full-width">Entrar</button>
       </form>
     </div>
   </div>
@@ -139,12 +142,10 @@
         <button type="button" id="tabBtnPublish" onclick="switchAdminTab('publish')" class="tab-btn">Respaldo</button>
       </div>
 
-      <!-- TAB INVENTARIO -->
       <div id="adminTabInventory" class="admin-tab-panel">
         <div id="adminInventoryList" class="admin-list"></div>
       </div>
 
-      <!-- TAB AGREGAR PRODUCTO -->
       <form id="addProductForm" onsubmit="handleAddProduct(event)" class="admin-tab-panel hidden admin-form">
         <label>Nombre del diseño
           <input type="text" id="newProdName" placeholder="Ej. Aritos Guacamaya Dorada" required />
@@ -185,12 +186,11 @@
           <input type="text" id="newProdUrl" placeholder="./foto1.jpeg" />
         </label>
 
-        <button type="submit" class="btn btn-dark full-width">Guardar en la nube</button>
+        <button type="submit" class="btn btn-green full-width">Guardar en la nube</button>
       </form>
 
-      <!-- TAB RESPALDO -->
       <div id="adminTabPublish" class="admin-tab-panel hidden">
-        <p class="help-text">Tus cambios ya se guardan automáticamente en Firebase para todos los visitantes. Si deseas restaurar el catálogo original, usa el botón de abajo.</p>
+        <p class="help-text">Tus cambios se sincronizan en tiempo real con Firebase para todos los visitantes.</p>
         <div class="publish-actions">
           <button type="button" onclick="syncWithFileData()" class="btn btn-outline full-width">Restaurar catálogo inicial</button>
         </div>

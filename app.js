@@ -305,7 +305,7 @@ function renderCatalog() {
           </div>
         `;
       } else {
-        actionHtml = `<button type="button" onclick="addToCart('${product.id}')" class="btn btn-dark full-width">+ Agregar al carrito</button>`;
+        actionHtml = `<button type="button" onclick="addToCart('${product.id}')" class="btn btn-green full-width">+ Agregar al carrito</button>`;
       }
 
       return `
@@ -625,15 +625,6 @@ async function handleAddProduct(event) {
     showToast(`¡"${name}" guardado en la nube!`);
   } catch (e) {
     showToast('Error al guardar: verifica que la foto no sea muy pesada');
-  }
-}
-
-function copyUpdatedAppJs() {
-  const textToCopy = `const INITIAL_PRODUCTS = ${JSON.stringify(products, null, 2)};`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast('¡Copiado!');
-    });
   }
 }
 
